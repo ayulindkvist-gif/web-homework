@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { createIconElement } from './icons.js';
+import { notifyHabitCompleted } from './notifications.js';
 
 const categoryClasses = {
     health: 'habit-item__icon--health',
@@ -156,18 +157,28 @@ export function initHabitList() {
     const filtersContainer = document.querySelector('.filters__group');
 
     if (container) {
-        container.addEventListener('click', (e) => {
+        container.addEventListener('click', async (e) => {
             const checkbox = e.target.closest('.habit-item__checkbox');
             if (checkbox) {
                 const article = checkbox.closest('.habit-item');
+                if (!article) return;
                 const id = parseInt(article.dataset.id);
+                if (isNaN(id)) return;
+                const habit = store.getHabitById(id);
+                const wasCompleted = habit?.completedToday;
+                
                 store.toggleHabitCompletion(id);
+                
+                if (!wasCompleted && habit) {
+                    await notifyHabitCompleted(habit);
+                }
                 return;
             }
 
             const editBtn = e.target.closest('[data-edit]');
             if (editBtn) {
                 const id = parseInt(editBtn.dataset.edit);
+                if (isNaN(id)) return;
                 store.setEditingHabit(id);
                 document.getElementById('screen-form').checked = true;
                 window.dispatchEvent(new CustomEvent('openHabitForm'));
@@ -177,6 +188,7 @@ export function initHabitList() {
             const deleteBtn = e.target.closest('[data-delete]');
             if (deleteBtn) {
                 const id = parseInt(deleteBtn.dataset.delete);
+                if (isNaN(id)) return;
                 const modalToggle = document.getElementById('modal-delete-toggle');
                 const confirmBtn = document.querySelector('.modal__confirm');
                 
@@ -208,7 +220,7 @@ export function initHabitList() {
     if (confirmBtn) {
         confirmBtn.addEventListener('click', () => {
             const id = parseInt(confirmBtn.dataset.habitId);
-            if (id) {
+            if (!isNaN(id) && id) {
                 store.deleteHabit(id);
                 if (modalToggle) modalToggle.checked = false;
             }

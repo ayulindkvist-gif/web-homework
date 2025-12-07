@@ -2,13 +2,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Habit Tracker - Трекер привычек</title>
-    <link rel="stylesheet" href="/hw_2.3b8f328d.css">
+    <link rel="stylesheet" href="/hw_3.3b8f328d.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 <body>
-    <script type="module" src="/hw_2.4841ef46.js"></script>
+    <script type="module" src="/hw_3.4841ef46.js"></script>
     <input type="radio" name="screen" id="screen-dashboard" checked="" class="screen-radio">
     <input type="radio" name="screen" id="screen-form" class="screen-radio">
     <input type="radio" name="screen" id="screen-profile" class="screen-radio">
@@ -92,6 +92,7 @@
                     <span class="filter-radio__label">Выполненные</span>
                 </label>
             </div>
+            <p class="filters__hint" id="drag-hint">Перетаскивайте привычки для изменения порядка</p>
         </div>
 
         <div class="habit-list"></div>
@@ -266,6 +267,7 @@
 
         <div class="settings-section">
             <h2 class="settings-title">Настройки уведомлений</h2>
+            <p class="settings-description">Браузерные уведомления помогут не забыть о привычках</p>
             <div class="settings-group">
                 <label class="checkbox-option">
                     <input type="checkbox" checked="">
@@ -288,6 +290,9 @@
                     <span class="checkbox-option__label">Push уведомления</span>
                 </label>
             </div>
+            <button type="button" class="btn btn--secondary btn--small" id="test-notification-btn">
+                Проверить уведомления
+            </button>
         </div>
 
         <div class="settings-section">

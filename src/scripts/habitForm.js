@@ -10,15 +10,19 @@ function getFormData(form) {
     const formData = new FormData(form);
     const iconInput = form.querySelector('input[name="habit-icon"]:checked');
     const categoryInput = form.querySelector('input[name="habit-category"]:checked');
+    const reminderInput = form.querySelector('input[name="reminder"]');
+    const noteInput = form.querySelector('#habit-note');
+
+    const nameInput = form.querySelector('#habit-name');
 
     return {
-        title: formData.get('habit-name') || form.querySelector('#habit-name').value,
+        title: formData.get('habit-name') || (nameInput ? nameInput.value : ''),
         icon: iconInput ? iconInput.value : 'icons/dumbbell.svg',
         category: categoryInput ? categoryInput.value : 'health',
         categoryName: categoryInput ? categoryNames[categoryInput.value] : 'Здоровье',
         frequency: formData.get('frequency') || 'daily',
-        reminder: form.querySelector('input[name="reminder"]').checked,
-        note: form.querySelector('#habit-note').value
+        reminder: reminderInput ? reminderInput.checked : false,
+        note: noteInput ? noteInput.value : ''
     };
 }
 

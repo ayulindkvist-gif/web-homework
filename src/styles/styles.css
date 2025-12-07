@@ -562,6 +562,15 @@ body {
     flex-wrap: wrap;
 }
 
+.filters__hint {
+    margin-top: var(--spacing-md);
+    font-size: 0.8125rem;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .filter-radio {
     display: flex;
     align-items: center;
@@ -1394,6 +1403,12 @@ body {
     transform: translateY(0);
 }
 
+.btn--small {
+    padding: 10px 20px;
+    font-size: 0.875rem;
+    margin-top: var(--spacing-md);
+}
+
 
 
 .profile-section {
@@ -1482,6 +1497,12 @@ body {
 .settings-title {
     font-size: 1.125rem;
     font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.settings-description {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
     margin-bottom: var(--spacing-md);
 }
 
@@ -1658,6 +1679,134 @@ body {
     .form-actions {
         flex-direction: column;
     }
+}
+
+.habit-item--draggable {
+    cursor: grab;
+    user-select: none;
+}
+
+.habit-item--draggable:active {
+    cursor: grabbing;
+}
+
+.habit-item--dragging {
+    opacity: 0.5;
+    transform: scale(1.02);
+    box-shadow: var(--shadow-xl);
+    z-index: 1000;
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+}
+
+.habit-item--drag-over {
+    border-color: var(--color-primary);
+    background: var(--color-primary-bg);
+    transform: scale(1.01);
+}
+
+.habit-item--placeholder {
+    border: 2px dashed var(--color-primary);
+    background: var(--color-primary-light);
+    opacity: 0.7;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.habit-list--dragging .habit-item:not(.habit-item--dragging):not(.habit-item--placeholder) {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.drag-feedback-toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-primary);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    z-index: 10001;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow-lg);
+}
+
+.drag-feedback-toast--hide {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.notification-toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-accent);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    z-index: 10001;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow-lg);
+}
+
+.notification-toast--hide {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.notification-status {
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    font-weight: 400;
+}
+
+.notification-status--granted {
+    color: var(--color-success);
+}
+
+.notification-status--denied {
+    color: var(--color-danger);
+}
+
+.notification-status--default {
+    color: var(--color-text-light);
+}
+
+.notification-status--unsupported {
+    color: var(--color-text-light);
+    font-style: italic;
+}
+
+.habit-item__drag-handle {
+    cursor: grab;
+    padding: 8px;
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-light);
+}
+
+.habit-item:hover .habit-item__drag-handle {
+    opacity: 1;
+}
+
+.habit-item__drag-handle:active {
+    cursor: grabbing;
+}
+
+.habit-item__drag-handle svg {
+    width: 16px;
+    height: 16px;
 }
 
 @media (max-width: 576px) {

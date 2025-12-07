@@ -1,6 +1,8 @@
 import { initHabitList } from './habitList.js';
 import { initHabitForm } from './habitForm.js';
 import { initProfile } from './profile.js';
+import { initNotifications } from './notifications.js';
+import { initDragDrop } from './dragDrop.js';
 
 function initNavigation() {
     const screenRadios = document.querySelectorAll('.screen-radio');
@@ -52,6 +54,8 @@ function init() {
     initHabitForm();
     initProfile();
     initKeyboardShortcuts();
+    initNotifications();
+    initDragDrop();
 }
 
 if (document.readyState === 'loading') {

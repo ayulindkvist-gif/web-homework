@@ -75,7 +75,7 @@ const defaultHabits = [
         title: 'Работать над проектом',
         icon: 'icons/bullseye.svg',
         category: 'productivity',
-        categoryName: 'Работа',
+        categoryName: 'Развитие',
         frequency: 'daily',
         reminder: false,
         note: '',
@@ -158,7 +158,7 @@ class Store {
     addHabit(habit) {
         const newHabit = {
             ...habit,
-            id: Date.now(),
+            id: Date.now() + Math.floor(Math.random() * 1000),
             completedToday: false,
             currentProgress: 0,
             targetProgress: 20
@@ -180,6 +180,24 @@ class Store {
 
     deleteHabit(id) {
         this.habits = this.habits.filter(h => h.id !== id);
+        this.save(STORAGE_KEYS.HABITS, this.habits);
+        this.notify();
+    }
+
+    reorderHabits(draggedId, targetId, insertBefore) {
+        const draggedIndex = this.habits.findIndex(h => h.id === draggedId);
+        const targetIndex = this.habits.findIndex(h => h.id === targetId);
+
+        if (draggedIndex === -1 || targetIndex === -1) return;
+
+        const [draggedHabit] = this.habits.splice(draggedIndex, 1);
+        
+        let newIndex = this.habits.findIndex(h => h.id === targetId);
+        if (!insertBefore) {
+            newIndex++;
+        }
+        
+        this.habits.splice(newIndex, 0, draggedHabit);
         this.save(STORAGE_KEYS.HABITS, this.habits);
         this.notify();
     }

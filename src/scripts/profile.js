@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { createIconElement } from './icons.js';
+import { testNotification, notificationService } from './notifications.js';
 
 function populateProfileForm() {
     const profile = store.getProfile();
@@ -85,12 +86,16 @@ export function initProfile() {
             return;
         }
 
+        const phoneInput = profileForm.querySelector('#profile-phone');
+        const mottoInput = profileForm.querySelector('#profile-motto');
+        const goalInput = profileForm.querySelector('#profile-goal');
+
         const profileData = {
-            name: profileForm.querySelector('#profile-name').value,
-            email: profileForm.querySelector('#profile-email').value,
-            phone: profileForm.querySelector('#profile-phone').value,
-            motto: profileForm.querySelector('#profile-motto').value,
-            goal: profileForm.querySelector('#profile-goal').value
+            name: nameInput.value,
+            email: emailInput.value,
+            phone: phoneInput ? phoneInput.value : '',
+            motto: mottoInput ? mottoInput.value : '',
+            goal: goalInput ? goalInput.value : ''
         };
 
         store.updateProfile(profileData);
@@ -111,11 +116,26 @@ export function initProfile() {
 
     const settingsSections = document.querySelectorAll('.settings-section .settings-group');
     settingsSections.forEach(group => {
-        group.addEventListener('change', (e) => {
+        group.addEventListener('change', async (e) => {
             if (e.target.type === 'checkbox' && e.target.dataset.setting) {
+                const setting = e.target.dataset.setting;
+                
+                if (setting === 'pushNotifications' && e.target.checked) {
+                    const permission = await notificationService.requestPermission();
+                    if (permission !== 'granted') {
+                        e.target.checked = false;
+                        showNotification('Разрешите уведомления в настройках браузера');
+                        return;
+                    }
+                }
+                
                 store.updateSettings({
-                    [e.target.dataset.setting]: e.target.checked
+                    [setting]: e.target.checked
                 });
+
+                if (setting === 'pushNotifications' && e.target.checked) {
+                    await testNotification();
+                }
             }
         });
     });
@@ -134,6 +154,19 @@ export function initProfile() {
                 if (value.length >= 6) formatted += '-' + value.substring(6, 8);
                 if (value.length >= 8) formatted += '-' + value.substring(8, 10);
                 e.target.value = formatted;
+            }
+        });
+    }
+
+    const testNotificationBtn = document.getElementById('test-notification-btn');
+    if (testNotificationBtn) {
+        testNotificationBtn.addEventListener('click', async () => {
+            const permission = await notificationService.requestPermission();
+            if (permission === 'granted') {
+                await testNotification();
+                showNotification('Уведомление отправлено!');
+            } else {
+                showNotification('Разрешите уведомления в настройках браузера');
             }
         });
     }
