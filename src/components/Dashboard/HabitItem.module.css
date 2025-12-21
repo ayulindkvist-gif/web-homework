@@ -1,0 +1,290 @@
+.habitItem {
+    background: var(--color-surface);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    transition: var(--transition);
+    position: relative;
+    cursor: grab;
+    user-select: none;
+}
+
+.habitItem[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.habitItem.dragging {
+    opacity: 0.5;
+    transform: scale(1.02);
+    box-shadow: var(--shadow-xl);
+    z-index: 1000;
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+}
+
+.habitItem:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateX(8px);
+    border-color: var(--color-primary);
+}
+
+.checkboxWrapper {
+    position: relative;
+}
+
+.checkbox {
+    display: none;
+}
+
+.checkboxLabel {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition);
+}
+
+.checkboxLabel::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    color: white;
+    font-size: 1.25rem;
+    font-weight: bold;
+    transition: transform 0.2s ease;
+}
+
+.checkbox:checked + .checkboxLabel {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+}
+
+.checkbox:checked + .checkboxLabel::after {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.checkboxLabel:hover {
+    border-color: var(--color-success);
+}
+
+.icon {
+    font-size: 2rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-light);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.iconHealth {
+    background: linear-gradient(135deg, rgba(107, 201, 165, 0.15) 0%, rgba(90, 184, 150, 0.15) 100%);
+}
+
+.iconProductivity {
+    background: linear-gradient(135deg, rgba(168, 139, 235, 0.15) 0%, rgba(150, 119, 209, 0.15) 100%);
+}
+
+.iconMindfulness {
+    background: linear-gradient(135deg, rgba(91, 163, 208, 0.15) 0%, rgba(125, 184, 212, 0.15) 100%);
+}
+
+.iconImg {
+    width: 2rem;
+    height: 2rem;
+    transition: var(--transition);
+    display: block;
+}
+
+.iconHealth .iconImg {
+    filter: brightness(0) saturate(100%) invert(70%) sepia(50%) saturate(500%) hue-rotate(120deg) brightness(95%) contrast(90%);
+}
+
+.iconProductivity .iconImg {
+    filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(240deg) brightness(95%) contrast(90%);
+}
+
+.iconMindfulness .iconImg {
+    filter: brightness(0) saturate(100%) invert(60%) sepia(50%) saturate(500%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.habitItem:hover .icon {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.content {
+    flex: 1;
+}
+
+.title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.category {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-xs);
+}
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.progressBar {
+    flex: 1;
+    height: 12px;
+    background-color: var(--color-bg-solid);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.progressFill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    border-radius: var(--radius-full);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(107, 201, 165, 0.3);
+}
+
+.progressText {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.edit {
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.editIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: var(--transition-fast);
+    display: block;
+    filter: brightness(0) saturate(100%) invert(40%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(95%) contrast(90%);
+}
+
+.edit:hover .editIcon {
+    filter: brightness(0) saturate(100%) invert(70%) sepia(50%) saturate(500%) hue-rotate(120deg) brightness(95%) contrast(90%);
+    transform: scale(1.15);
+}
+
+.habitItem:hover .edit {
+    opacity: 1;
+}
+
+.edit:hover {
+    background: var(--color-primary-light);
+    transform: scale(1.1);
+}
+
+.delete {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-light);
+}
+
+.habitItem:hover .delete {
+    opacity: 0.5;
+}
+
+.delete:hover {
+    opacity: 1;
+    background: rgba(239, 107, 107, 0.1);
+    color: var(--color-danger);
+    transform: scale(1.1);
+}
+
+.completed {
+    opacity: 0.7;
+}
+
+.completed .icon {
+    opacity: 0.6;
+}
+
+@media (max-width: 576px) {
+    .habitItem {
+        padding: 16px;
+        gap: 12px;
+    }
+    
+    .icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .iconImg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    
+    .title {
+        font-size: 1rem;
+    }
+    
+    .category {
+        font-size: 0.8125rem;
+    }
+    
+    .progressText {
+        font-size: 0.8125rem;
+    }
+    
+    .checkboxWrapper {
+        flex-shrink: 0;
+    }
+    
+    .checkboxLabel {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .edit {
+        opacity: 1;
+    }
+    
+    .delete {
+        opacity: 0.5 !important;
+    }
+}
+
