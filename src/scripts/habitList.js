@@ -167,7 +167,7 @@ export function initHabitList() {
                 const habit = store.getHabitById(id);
                 const wasCompleted = habit?.completedToday;
                 
-                store.toggleHabitCompletion(id);
+                await store.toggleHabitCompletion(id);
                 
                 if (!wasCompleted && habit) {
                     await notifyHabitCompleted(habit);
@@ -209,19 +209,32 @@ export function initHabitList() {
     }
 
     store.subscribe(() => {
-        const activeFilter = document.querySelector('input[name="filter"]:checked');
-        renderHabitList(activeFilter ? activeFilter.value : 'all');
+        if (store.initialized) {
+            const activeFilter = document.querySelector('input[name="filter"]:checked');
+            renderHabitList(activeFilter ? activeFilter.value : 'all');
+        }
     });
+
+    const waitForInit = setInterval(() => {
+        if (store.initialized) {
+            renderHabitList();
+            clearInterval(waitForInit);
+        }
+    }, 100);
+    
+    setTimeout(() => {
+        clearInterval(waitForInit);
+    }, 10000);
 
     const modalToggle = document.getElementById('modal-delete-toggle');
     const confirmBtn = document.querySelector('.modal__confirm');
     const cancelBtn = document.querySelector('.modal__cancel');
 
     if (confirmBtn) {
-        confirmBtn.addEventListener('click', () => {
+        confirmBtn.addEventListener('click', async () => {
             const id = parseInt(confirmBtn.dataset.habitId);
             if (!isNaN(id) && id) {
-                store.deleteHabit(id);
+                await store.deleteHabit(id);
                 if (modalToggle) modalToggle.checked = false;
             }
         });

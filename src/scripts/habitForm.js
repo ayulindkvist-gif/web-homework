@@ -127,7 +127,7 @@ export function initHabitForm() {
         });
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         
         form.classList.add('submitted');
@@ -150,9 +150,9 @@ export function initHabitForm() {
         const editingHabit = store.getEditingHabit();
 
         if (editingHabit) {
-            store.updateHabit(editingHabit.id, habitData);
+            await store.updateHabit(editingHabit.id, habitData);
         } else {
-            store.addHabit(habitData);
+            await store.addHabit(habitData);
         }
 
         resetForm();

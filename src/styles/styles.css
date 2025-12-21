@@ -1439,14 +1439,35 @@ body {
     border: 4px solid white;
     transition: var(--transition);
     position: relative;
+    overflow: hidden;
 }
 
-.avatar .icon {
+.avatar:has(img:not(.icon)) {
+    background: white;
+    padding: 0;
+}
+
+.avatar .icon,
+.avatar svg.icon {
     width: 4rem;
     height: 4rem;
+    max-width: 4rem;
+    max-height: 4rem;
     transition: var(--transition);
     display: block;
     filter: brightness(0) invert(1);
+}
+
+.avatar svg.icon {
+    flex-shrink: 0;
+}
+
+.avatar img:not(.icon) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 
 .avatar:hover .icon {
@@ -1939,9 +1960,17 @@ body {
         font-size: 2.5rem;
     }
     
-    .avatar .icon {
+    .avatar .icon,
+    .avatar svg.icon {
         width: 2.5rem;
         height: 2.5rem;
+    }
+    
+    .avatar img:not(.icon) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
     }
     
     .avatar-edit-btn {

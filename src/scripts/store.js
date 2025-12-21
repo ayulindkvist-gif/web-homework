@@ -1,3 +1,5 @@
+import { habitsAPI, profileAPI, settingsAPI } from './api.js';
+
 const STORAGE_KEYS = {
     HABITS: 'habitTracker_habits',
     PROFILE: 'habitTracker_profile',
@@ -112,11 +114,56 @@ const defaultSettings = {
 
 class Store {
     constructor() {
-        this.habits = this.load(STORAGE_KEYS.HABITS) || [...defaultHabits];
-        this.profile = this.load(STORAGE_KEYS.PROFILE) || {...defaultProfile};
-        this.settings = this.load(STORAGE_KEYS.SETTINGS) || {...defaultSettings};
+        this.habits = [];
+        this.profile = {...defaultProfile};
+        this.settings = {...defaultSettings};
         this.listeners = [];
         this.editingHabitId = null;
+        this.initialized = false;
+        this.init();
+    }
+
+    async init() {
+        try {
+            await this.loadFromServer();
+            this.initialized = true;
+            this.notify();
+        } catch (error) {
+            console.error('Failed to load data from server, using defaults:', error);
+            this.habits = this.load(STORAGE_KEYS.HABITS) || [...defaultHabits];
+            this.profile = this.load(STORAGE_KEYS.PROFILE) || {...defaultProfile};
+            this.settings = this.load(STORAGE_KEYS.SETTINGS) || {...defaultSettings};
+            this.initialized = true;
+            this.notify();
+        }
+    }
+
+    async loadFromServer() {
+        try {
+            const [habits, profile, settings] = await Promise.all([
+                habitsAPI.getAll(),
+                profileAPI.get(),
+                settingsAPI.get()
+            ]);
+            this.habits = habits || [];
+            
+            if (profile && typeof profile === 'object' && Object.keys(profile).length > 0) {
+                this.profile = { ...defaultProfile, ...profile };
+            } else {
+                this.profile = {...defaultProfile};
+            }
+            
+            if (settings && typeof settings === 'object' && Object.keys(settings).length > 0) {
+                this.settings = { ...defaultSettings, ...settings };
+            } else {
+                this.settings = {...defaultSettings};
+            }
+            
+            console.log('Loaded profile from server:', this.profile.name, 'fields:', Object.keys(this.profile));
+        } catch (error) {
+            console.error('Error loading from server:', error);
+            throw error;
+        }
     }
 
     load(key) {
@@ -155,33 +202,64 @@ class Store {
         return this.habits.find(h => h.id === id);
     }
 
-    addHabit(habit) {
-        const newHabit = {
-            ...habit,
-            id: Date.now() + Math.floor(Math.random() * 1000),
-            completedToday: false,
-            currentProgress: 0,
-            targetProgress: 20
-        };
-        this.habits.push(newHabit);
-        this.save(STORAGE_KEYS.HABITS, this.habits);
-        this.notify();
-        return newHabit;
-    }
-
-    updateHabit(id, updates) {
-        const index = this.habits.findIndex(h => h.id === id);
-        if (index !== -1) {
-            this.habits[index] = { ...this.habits[index], ...updates };
+    async addHabit(habit) {
+        try {
+            const habitData = {
+                ...habit,
+                completedToday: false,
+                currentProgress: 0,
+                targetProgress: 20
+            };
+            const newHabit = await habitsAPI.create(habitData);
+            this.habits.push(newHabit);
+            this.notify();
+            return newHabit;
+        } catch (error) {
+            console.error('Failed to add habit via API:', error);
+            const newHabit = {
+                ...habit,
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                completedToday: false,
+                currentProgress: 0,
+                targetProgress: 20
+            };
+            this.habits.push(newHabit);
             this.save(STORAGE_KEYS.HABITS, this.habits);
             this.notify();
+            return newHabit;
         }
     }
 
-    deleteHabit(id) {
-        this.habits = this.habits.filter(h => h.id !== id);
-        this.save(STORAGE_KEYS.HABITS, this.habits);
-        this.notify();
+    async updateHabit(id, updates) {
+        try {
+            const updatedHabit = await habitsAPI.patch(id, updates);
+            const index = this.habits.findIndex(h => h.id === id);
+            if (index !== -1) {
+                this.habits[index] = updatedHabit;
+            }
+            this.notify();
+        } catch (error) {
+            console.error('Failed to update habit via API:', error);
+            const index = this.habits.findIndex(h => h.id === id);
+            if (index !== -1) {
+                this.habits[index] = { ...this.habits[index], ...updates };
+                this.save(STORAGE_KEYS.HABITS, this.habits);
+                this.notify();
+            }
+        }
+    }
+
+    async deleteHabit(id) {
+        try {
+            await habitsAPI.delete(id);
+            this.habits = this.habits.filter(h => h.id !== id);
+            this.notify();
+        } catch (error) {
+            console.error('Failed to delete habit via API:', error);
+            this.habits = this.habits.filter(h => h.id !== id);
+            this.save(STORAGE_KEYS.HABITS, this.habits);
+            this.notify();
+        }
     }
 
     reorderHabits(draggedId, targetId, insertBefore) {
@@ -202,16 +280,17 @@ class Store {
         this.notify();
     }
 
-    toggleHabitCompletion(id) {
+    async toggleHabitCompletion(id) {
         const habit = this.getHabitById(id);
         if (habit) {
             const wasCompleted = habit.completedToday;
-            habit.completedToday = !wasCompleted;
+            const updates = {
+                completedToday: !wasCompleted
+            };
             if (!wasCompleted && habit.currentProgress < habit.targetProgress) {
-                habit.currentProgress++;
+                updates.currentProgress = habit.currentProgress + 1;
             }
-            this.save(STORAGE_KEYS.HABITS, this.habits);
-            this.notify();
+            await this.updateHabit(id, updates);
         }
     }
 
@@ -240,30 +319,66 @@ class Store {
         return this.profile;
     }
 
-    updateProfile(updates) {
-        this.profile = { ...this.profile, ...updates };
-        this.save(STORAGE_KEYS.PROFILE, this.profile);
-        this.notify();
+    async updateProfile(updates) {
+        try {
+            const profileToUpdate = { ...this.profile, ...updates };
+            console.log('Sending profile update with fields:', Object.keys(profileToUpdate));
+            const updatedProfile = await profileAPI.update(profileToUpdate);
+            this.profile = updatedProfile;
+            console.log('Profile updated, fields:', Object.keys(this.profile));
+            this.notify();
+        } catch (error) {
+            console.error('Failed to update profile via API:', error);
+            this.profile = { ...this.profile, ...updates };
+            this.save(STORAGE_KEYS.PROFILE, this.profile);
+            this.notify();
+        }
     }
 
     getSettings() {
         return this.settings;
     }
 
-    updateSettings(updates) {
-        this.settings = { ...this.settings, ...updates };
-        this.save(STORAGE_KEYS.SETTINGS, this.settings);
-        this.notify();
+    async updateSettings(updates) {
+        try {
+            const updatedSettings = await settingsAPI.update({ ...this.settings, ...updates });
+            this.settings = updatedSettings;
+            this.notify();
+        } catch (error) {
+            console.error('Failed to update settings via API:', error);
+            this.settings = { ...this.settings, ...updates };
+            this.save(STORAGE_KEYS.SETTINGS, this.settings);
+            this.notify();
+        }
     }
 
-    resetAllData() {
-        this.habits = [...defaultHabits];
-        this.profile = {...defaultProfile};
-        this.settings = {...defaultSettings};
-        localStorage.removeItem(STORAGE_KEYS.HABITS);
-        localStorage.removeItem(STORAGE_KEYS.PROFILE);
-        localStorage.removeItem(STORAGE_KEYS.SETTINGS);
-        this.notify();
+    async resetAllData() {
+        try {
+            const deletePromises = this.habits.map(habit => habitsAPI.delete(habit.id));
+            await Promise.all(deletePromises);
+            
+            this.habits = [...defaultHabits];
+            this.profile = {...defaultProfile};
+            this.settings = {...defaultSettings};
+            
+            const createPromises = defaultHabits.map(habit => habitsAPI.create(habit));
+            await Promise.all(createPromises);
+            
+            await profileAPI.update(this.profile);
+            await settingsAPI.update(this.settings);
+            
+            await this.loadFromServer();
+            this.notify();
+        } catch (error) {
+            console.error('Failed to reset data via API:', error);
+            this.habits = [...defaultHabits];
+            this.profile = {...defaultProfile};
+            this.settings = {...defaultSettings};
+            localStorage.removeItem(STORAGE_KEYS.HABITS);
+            localStorage.removeItem(STORAGE_KEYS.PROFILE);
+            localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+            this.notify();
+        }
     }
 }
 

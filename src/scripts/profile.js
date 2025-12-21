@@ -7,6 +7,8 @@ function populateProfileForm() {
     const form = document.querySelector('.profile-form');
     if (!form) return;
 
+    updateAvatar(profile.avatar);
+
     const nameInput = form.querySelector('#profile-name');
     if (nameInput) nameInput.value = profile.name;
 
@@ -23,6 +25,74 @@ function populateProfileForm() {
     if (goalInput) goalInput.value = profile.goal;
 
     updateAccountStats();
+}
+
+function updateAvatar(avatarData) {
+    const avatarContainer = document.querySelector('.avatar');
+    if (!avatarContainer) return;
+
+    avatarContainer.innerHTML = '';
+
+    if (avatarData) {
+        const img = document.createElement('img');
+        img.src = avatarData;
+        img.alt = 'Аватар пользователя';
+        avatarContainer.appendChild(img);
+    } else {
+        const iconElement = createIconElement('icons/user.svg', 'icon');
+        if (iconElement) {
+            iconElement.setAttribute('width', '4rem');
+            iconElement.setAttribute('height', '4rem');
+            avatarContainer.appendChild(iconElement);
+        } else {
+            const img = document.createElement('img');
+            img.src = 'icons/user.svg';
+            img.alt = 'Пользователь';
+            img.className = 'icon';
+            avatarContainer.appendChild(img);
+        }
+    }
+}
+
+function createFileInput() {
+    let fileInput = document.getElementById('avatar-file-input');
+    if (!fileInput) {
+        fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.id = 'avatar-file-input';
+        fileInput.accept = 'image/*';
+        fileInput.style.display = 'none';
+        document.body.appendChild(fileInput);
+    }
+    return fileInput;
+}
+
+async function handleAvatarUpload(file) {
+    return new Promise((resolve, reject) => {
+        const maxSize = 5 * 1024 * 1024;
+        if (file.size > maxSize) {
+            reject(new Error('Размер файла не должен превышать 5MB'));
+            return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            reject(new Error('Выберите изображение'));
+            return;
+        }
+
+        const reader = new FileReader();
+        
+        reader.onload = (e) => {
+            const base64String = e.target.result;
+            resolve(base64String);
+        };
+        
+        reader.onerror = () => {
+            reject(new Error('Ошибка при чтении файла'));
+        };
+        
+        reader.readAsDataURL(file);
+    });
 }
 
 function updateAccountStats() {
@@ -70,7 +140,7 @@ export function initProfile() {
     const profileForm = document.querySelector('.profile-form');
     if (!profileForm) return;
 
-    profileForm.addEventListener('submit', (e) => {
+    profileForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const nameInput = profileForm.querySelector('#profile-name');
@@ -90,7 +160,9 @@ export function initProfile() {
         const mottoInput = profileForm.querySelector('#profile-motto');
         const goalInput = profileForm.querySelector('#profile-goal');
 
+        const currentProfile = store.getProfile();
         const profileData = {
+            ...currentProfile,
             name: nameInput.value,
             email: emailInput.value,
             phone: phoneInput ? phoneInput.value : '',
@@ -98,15 +170,15 @@ export function initProfile() {
             goal: goalInput ? goalInput.value : ''
         };
 
-        store.updateProfile(profileData);
+        await store.updateProfile(profileData);
         showNotification('Профиль сохранён');
     });
 
     const resetBtn = profileForm.querySelector('.btn--danger');
     if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
+        resetBtn.addEventListener('click', async () => {
             if (confirm('Вы уверены? Все данные будут сброшены к начальным значениям.')) {
-                store.resetAllData();
+                await store.resetAllData();
                 populateProfileForm();
                 populateSettings();
                 showNotification('Все данные сброшены');
@@ -129,7 +201,7 @@ export function initProfile() {
                     }
                 }
                 
-                store.updateSettings({
+                await store.updateSettings({
                     [setting]: e.target.checked
                 });
 
@@ -167,6 +239,90 @@ export function initProfile() {
                 showNotification('Уведомление отправлено!');
             } else {
                 showNotification('Разрешите уведомления в настройках браузера');
+            }
+        });
+    }
+
+    async function removeAvatar() {
+        try {
+            await store.updateProfile({ avatar: null });
+            updateAvatar(null);
+            showNotification('Фото удалено');
+        } catch (error) {
+            console.error('Error removing avatar:', error);
+            showNotification('Ошибка при удалении фото');
+        }
+    }
+
+    const avatarEditBtn = profileForm.querySelector('.avatar-edit-btn');
+    const avatarElement = profileForm.querySelector('.avatar');
+    
+    if (avatarEditBtn) {
+        const fileInput = createFileInput();
+        
+        avatarEditBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                showNotification('Загрузка изображения...');
+                const avatarData = await handleAvatarUpload(file);
+                
+                await store.updateProfile({ avatar: avatarData });
+                
+                updateAvatar(avatarData);
+                
+                showNotification('Фото успешно загружено!');
+            } catch (error) {
+                console.error('Error uploading avatar:', error);
+                showNotification(error.message || 'Ошибка при загрузке фото');
+            } finally {
+                fileInput.value = '';
+            }
+        });
+    }
+
+    if (avatarElement) {
+        let longPressTimer = null;
+        
+        avatarElement.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const profile = store.getProfile();
+            if (profile.avatar) {
+                if (confirm('Удалить фото профиля?')) {
+                    removeAvatar();
+                }
+            }
+        });
+
+        avatarElement.addEventListener('touchstart', (e) => {
+            const profile = store.getProfile();
+            if (!profile.avatar) return;
+            
+            longPressTimer = setTimeout(() => {
+                if (confirm('Удалить фото профиля?')) {
+                    removeAvatar();
+                }
+                longPressTimer = null;
+            }, 800);
+        });
+
+        avatarElement.addEventListener('touchend', () => {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+        });
+
+        avatarElement.addEventListener('touchmove', () => {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
             }
         });
     }
