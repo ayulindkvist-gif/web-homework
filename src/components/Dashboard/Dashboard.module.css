@@ -1,0 +1,19 @@
+.dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .dashboard {
+        padding: var(--spacing-md);
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard {
+        padding: 16px;
+    }
+}
+

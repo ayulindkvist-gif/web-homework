@@ -1,0 +1,19 @@
+.habitList {
+    display: grid;
+    gap: 16px;
+}
+
+.empty {
+    text-align: center;
+    padding: var(--spacing-xl);
+    color: var(--color-text-light);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 2px dashed var(--color-border);
+}
+
+.empty p {
+    font-size: 1rem;
+    margin: 0;
+}
+

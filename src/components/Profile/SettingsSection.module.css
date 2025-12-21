@@ -1,0 +1,217 @@
+.settingsSection {
+    background: var(--color-surface);
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 24px;
+}
+
+.title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.description {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-md);
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.checkboxOption {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.checkboxOption input[type="checkbox"] {
+    display: none;
+}
+
+.checkboxLabel {
+    position: relative;
+    padding-left: 2rem;
+    font-size: 1rem;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.checkboxLabel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-border);
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.checkboxOption input[type="checkbox"]:checked + .checkboxLabel::before {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.checkboxOption input[type="checkbox"]:checked + .checkboxLabel::after {
+    content: '✓';
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: bold;
+}
+
+.checkboxOption:hover .checkboxLabel::before {
+    border-color: var(--color-primary);
+}
+
+.btnSecondary {
+    padding: 10px 20px;
+    font-size: 0.875rem;
+    margin-top: var(--spacing-md);
+    border: 2px solid var(--color-border);
+    border-radius: 24px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    background-color: transparent;
+    color: var(--color-text);
+}
+
+.btnSecondary:hover {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btnSecondary:active {
+    transform: scale(0.98);
+}
+
+.accountStats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.accountStatItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.accountStatItem:last-child {
+    border-bottom: none;
+}
+
+.accountStatLabel {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+}
+
+.accountStatValue {
+    font-size: 0.875rem;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.trophy {
+    width: 1rem;
+    height: 1rem;
+    vertical-align: middle;
+    margin-left: 4px;
+    display: inline-block;
+    color: #FFB800;
+    filter: drop-shadow(0 2px 4px rgba(255, 184, 0, 0.3));
+}
+
+.footer {
+    background: var(--color-surface);
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.footerTitle {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.footerText {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+    line-height: 1.8;
+    margin-bottom: var(--spacing-md);
+}
+
+.footerLinks {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-md);
+}
+
+.footerLink {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: var(--transition);
+}
+
+.footerLink:hover {
+    text-decoration: underline;
+    color: var(--color-primary-hover);
+}
+
+.footerDivider {
+    color: var(--color-text-light);
+    font-size: 0.875rem;
+}
+
+.footerCopyright {
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+    margin-top: var(--spacing-sm);
+}
+
+@media (max-width: 576px) {
+    .settingsSection,
+    .footer {
+        padding: 20px;
+    }
+    
+    .accountStatItem {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+    
+    .footerLinks {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+    
+    .footerDivider {
+        display: none;
+    }
+}
+
